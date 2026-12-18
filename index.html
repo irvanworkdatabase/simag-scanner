@@ -113,6 +113,7 @@
             id="input-petugas-cari"
             list="list-pegawai"
             onchange="pilihPegawaiDariInput()"
+            oninput="pilihPegawaiDariInput()"
             required
             placeholder="Ketik nama atau NIPP petugas..."
             class="w-full px-3 py-2 border rounded-lg text-sm"
@@ -161,28 +162,36 @@
       }
     }
 
+    function formatNamaNipp(p) {
+      const nama = String(p.nama || "").trim();
+      const nipp = String(p.nipp || "").trim();
+      return nipp ? `${nama} (${nipp})` : nama;
+    }
+
     function renderDatalistPegawai() {
       const dl = document.getElementById("list-pegawai");
       dl.innerHTML = daftarPegawai.map(p => {
-        const label = p.nipp ? `${p.nama} (${p.nipp})` : p.nama;
+        const label = formatNamaNipp(p);
         return `<option value="${escapeAttr(label)}">${escapeHtml(p.jabatan || "")}</option>`;
       }).join("");
     }
 
     function pilihPegawaiDariInput() {
-      const val = document.getElementById("input-petugas-cari").value.trim().toLowerCase();
+      const raw = document.getElementById("input-petugas-cari").value.trim();
+      const val = raw.toLowerCase();
+
       const found = daftarPegawai.find(p => {
-        const label = (p.nipp ? `${p.nama} (${p.nipp})` : p.nama).toLowerCase();
+        const label = formatNamaNipp(p).toLowerCase();
         return label === val || String(p.nama || "").toLowerCase() === val || String(p.nipp || "").toLowerCase() === val;
       });
+
       if (found) {
-        const label = found.nipp ? `${found.nama} (${found.nipp})` : found.nama;
-        document.getElementById("input-petugas-cari").value = label;
+        const label = formatNamaNipp(found);
         document.getElementById("input-petugas-final").value = label;
         document.getElementById("input-jabatan-final").value = found.jabatan || "";
         document.getElementById("info-jabatan").innerText = `Jabatan: ${found.jabatan || "-"}`;
       } else {
-        document.getElementById("input-petugas-final").value = document.getElementById("input-petugas-cari").value.trim();
+        document.getElementById("input-petugas-final").value = raw;
         document.getElementById("input-jabatan-final").value = "";
         document.getElementById("info-jabatan").innerText = "Jabatan: -";
       }
