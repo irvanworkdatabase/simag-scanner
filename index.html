@@ -31,7 +31,7 @@
     .btn-success { background: #059669; color: #fff; border: 0; border-radius: 10px; padding: 11px 18px; font-weight: 800; cursor: pointer; flex: 1; }
     .check-row { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #334155; margin: 12px 0 16px; }
     .field-label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin: 12px 0 6px; }
-    .input, .select { width: 100%; padding: 10px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 14px; background: #fff; }
+    .input, .select { width: 100%; padding: 10px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 14px; background: #fff; color: #0f172a; }
     .input-upper { text-transform: uppercase; }
     .row-flex { display: flex; gap: 8px; align-items: center; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -142,10 +142,23 @@
     let html5Qr = null;
     let camActive = false;
 
-    document.addEventListener("DOMContentLoaded", () => {
+    document.addEventListener("DOMContentLoaded", async () => {
+      await clearStaleServiceWorkers();
       onKetKategoriChange();
       syncMasterData();
     });
+
+    async function clearStaleServiceWorkers() {
+      if (!("serviceWorker" in navigator)) return;
+      try {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map(r => r.unregister()));
+        if ("caches" in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+      } catch (_) {}
+    }
 
     function onKetKategoriChange() {
       const kat = document.getElementById("ket-kategori").value;
@@ -169,7 +182,8 @@
     async function syncMasterData() {
       if (!APPS_SCRIPT_WEBAPP_URL || APPS_SCRIPT_WEBAPP_URL.startsWith("ISI_")) return;
       try {
-        const res = await fetch(`${APPS_SCRIPT_WEBAPP_URL}?action=getDataMaster`);
+        const sep = APPS_SCRIPT_WEBAPP_URL.includes("?") ? "&" : "?";
+        const res = await fetch(`${APPS_SCRIPT_WEBAPP_URL}${sep}action=getDataMaster&_t=${Date.now()}`, { cache: "no-store" });
         const data = await res.json();
         stokMaster = data.stok || [];
         pegawaiMaster = data.pegawai || [];
@@ -178,7 +192,7 @@
         const sel = document.getElementById("petugas-select");
         sel.innerHTML = `<option value="">-- Pilih petugas --</option>` + pegawaiMaster.map(p => {
           const label = p.namaNipp || `${p.nama} (${p.nipp})`;
-          return `<option value="${label}" data-jabatan="${p.jabatan || ""}">${label}</option>`;
+          return `<option value="${escapeHtml(label)}" data-jabatan="${escapeHtml(p.jabatan || "")}">${escapeHtml(label)}</option>`;
         }).join("");
       } catch (e) {
         document.getElementById("sync-status").textContent = "Gagal Sinkron";
@@ -191,12 +205,13 @@
       if (!kode) return;
 
       const found = stokMaster.find(b => String(b.kode).toLowerCase() === kode.toLowerCase());
-      const existing = batchItems.find(x => x.kodeBarang === (found ? found.kode : kode));
+      const kodeFinal = found ? found.kode : kode;
+      const existing = batchItems.find(x => x.kodeBarang === kodeFinal);
       if (existing) {
         existing.jumlah += 1;
       } else {
         batchItems.push({
-          kodeBarang: found ? found.kode : kode,
+          kodeBarang: kodeFinal,
           namaBarang: found ? found.namaBarang : kode,
           jumlah: 1
         });
@@ -220,8 +235,8 @@
       list.innerHTML = batchItems.map((item, idx) => `
         <div class="batch-item">
           <div>
-            <div style="font-weight:700;font-size:13px">${item.namaBarang}</div>
-            <div style="font-size:11px;color:#64748b">${item.kodeBarang}</div>
+            <div style="font-weight:700;font-size:13px">${escapeHtml(item.namaBarang)}</div>
+            <div style="font-size:11px;color:#64748b">${escapeHtml(item.kodeBarang)}</div>
           </div>
           <div class="row-flex">
             <input type="number" min="1" value="${item.jumlah}" onchange="batchItems[${idx}].jumlah=Math.max(1,parseInt(this.value,10)||1)" style="width:68px;padding:6px;border:1px solid #cbd5e1;border-radius:8px;text-align:center;font-weight:700">
@@ -309,6 +324,10 @@
         btn.textContent = "Aktifkan Kamera";
         chip.textContent = "Kamera Nonaktif";
       }
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
   </script>
 </body>
