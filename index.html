@@ -1,355 +1,529 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Scanner QR SIMAG-DEPO Madiun</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/html5-qrcode"></script>
-  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" />
-</head>
-<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scanner QR — SIMAG-DEPO</title>
+  <script src="https://unpkg.com/html5-qrcode" defer></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; background: #f1f5f9; color: #0f172a;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif; line-height: 1.5;
+    }
+    .hidden { display: none !important; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 24px 16px 40px; }
 
-  <header class="bg-slate-900 text-white shadow">
-    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="bg-amber-500 text-slate-900 p-2 rounded-lg font-bold">
-          <i class="fa-solid fa-qrcode text-lg"></i>
-        </div>
+    /* Header */
+    .topbar {
+      background: #0f172a; color: #fff; position: sticky; top: 0; z-index: 30;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
+    }
+    .topbar-inner {
+      max-width: 1200px; margin: 0 auto; padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-badge {
+      width: 38px; height: 38px; border-radius: 10px; background: #f59e0b; color: #0f172a;
+      font-weight: 900; font-size: 13px; display: flex; align-items: center; justify-content: center;
+    }
+    .brand-title { font-weight: 800; font-size: 16px; line-height: 1.15; }
+    .brand-sub { font-size: 12px; color: #94a3b8; }
+
+    /* Grid */
+    .grid-main { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; align-items: start; }
+    .card {
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 16px;
+      padding: 20px; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .card-title { margin: 0; font-size: 17px; font-weight: 800; }
+    .pill {
+      font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+      background: #e2e8f0; color: #334155;
+    }
+    .pill-ok { background: #d1fae5; color: #047857; }
+    .pill-warn { background: #fef3c7; color: #b45309; }
+
+    /* Scanner */
+    .reader-box {
+      width: 100%; min-height: 270px; background: #020617; border-radius: 12px;
+      overflow: hidden; display: flex; align-items: center; justify-content: center; margin-bottom: 12px;
+    }
+    .scan-row { display: flex; gap: 8px; margin-top: 6px; }
+    .input, .select {
+      width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px;
+      font-size: 14px; background: #fff; color: #0f172a;
+    }
+    .label { display: block; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 5px; }
+    .field { margin-bottom: 12px; }
+    .check-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #475569; margin-top: 10px; }
+
+    /* Buttons */
+    .btn {
+      border: 0; border-radius: 10px; padding: 10px 14px; font-size: 13px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-dark { background: #0f172a; color: #fff; }
+    .btn-amber { background: #f59e0b; color: #0f172a; }
+    .btn-emerald { background: #059669; color: #fff; }
+    .btn-rose { background: #e11d48; color: #fff; }
+    .btn-outline { background: #fff; color: #334155; border: 1px solid #cbd5e1; }
+
+    /* Tipe Toggle */
+    .tipe-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .tipe-btn {
+      padding: 10px; border-radius: 10px; border: 2px solid #cbd5e1; background: #fff;
+      font-size: 12px; font-weight: 800; color: #334155; cursor: pointer;
+    }
+    .tipe-btn.active-keluar { border-color: #f59e0b; background: #f59e0b; color: #fff; }
+    .tipe-btn.active-masuk { border-color: #059669; background: #059669; color: #fff; }
+
+    /* Keranjang Multi-Barang */
+    .empty-state {
+      text-align: center; padding: 34px 16px; border: 1.5px dashed #cbd5e1;
+      border-radius: 12px; color: #64748b; margin-bottom: 14px;
+    }
+    .cart-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; max-height: 330px; overflow-y: auto; }
+    .cart-item {
+      border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 12px; padding: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .cart-kode { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 700; color: #059669; }
+    .cart-nama { font-size: 13px; font-weight: 700; color: #0f172a; }
+    .cart-meta { font-size: 11px; color: #64748b; }
+    .qty-ctrl { display: flex; align-items: center; gap: 6px; }
+    .qty-btn {
+      width: 30px; height: 30px; border-radius: 8px; border: 1px solid #cbd5e1;
+      background: #fff; font-weight: 800; cursor: pointer;
+    }
+    .qty-num { width: 54px; text-align: center; padding: 5px; border: 1px solid #cbd5e1; border-radius: 8px; font-weight: 800; }
+
+    .summary-bar {
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px;
+      padding: 10px 14px; display: flex; justify-content: space-between; font-size: 13px;
+      margin-bottom: 14px;
+    }
+    .footer-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .footer-actions .btn-emerald { flex: 1; }
+    .status-log { margin-top: 12px; font-size: 12px; color: #334155; white-space: pre-line; }
+    .text-rose { color: #e11d48; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">QR</div>
         <div>
-          <h1 class="font-bold text-base leading-tight">SCANNER QR — SIMAG-DEPO</h1>
-          <p class="text-xs text-slate-400">Depo Lokomotif Madiun</p>
+          <div class="brand-title">SCANNER QR — SIMAG-DEPO</div>
+          <div class="brand-sub">Depo Lokomotif Madiun • Multi-Barang Batch</div>
         </div>
       </div>
-      <button type="button" onclick="muatDataMaster()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5">
-        <i class="fa-solid fa-rotate"></i> Sync Data
-      </button>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span id="sync-status" class="pill">Belum sinkron</span>
+        <button type="button" onclick="syncData()" class="btn btn-emerald">Sync Data</button>
+      </div>
     </div>
   </header>
 
-  <main class="max-w-5xl mx-auto px-4 py-6 w-full flex-1 grid grid-cols-1 lg:grid-cols-2 gap-6">
-
-    <!-- Kolom Kiri: Kamera & Kode Barang -->
-    <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
-      <div class="flex items-center justify-between gap-2">
-        <h2 class="font-bold text-slate-800 text-base">1. Pemindaian QR Code</h2>
-        <span id="status-kamera" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-200 text-slate-700">
-          Kamera Nonaktif
-        </span>
-      </div>
-
-      <div id="reader" class="w-full rounded-lg overflow-hidden border bg-black min-h-[250px]"></div>
-
-      <div class="flex flex-wrap gap-2">
-        <button type="button" id="btn-mulai-kamera" onclick="mulaiKamera()" class="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5">
-          <i class="fa-solid fa-camera"></i> Aktifkan Kamera
-        </button>
-        <button type="button" id="btn-stop-kamera" onclick="hentikanKamera()" class="hidden bg-rose-600 hover:bg-rose-500 text-white px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5">
-          <i class="fa-solid fa-stop"></i> Matikan Kamera
-        </button>
-        <button type="button" id="btn-scan-lagi" onclick="scanLagi()" class="hidden bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5">
-          <i class="fa-solid fa-play"></i> Scan Lagi
-        </button>
-      </div>
-
-      <div class="pt-2 border-t border-slate-100">
-        <label class="block text-xs font-semibold text-slate-600 mb-1">Kode Barang / Matnum</label>
-        <div class="flex gap-2">
-          <input
-            type="text"
-            id="input-kode"
-            onkeydown="if(event.key==='Enter'){event.preventDefault();cariBarang();}"
-            placeholder="Hasil scan QR atau ketik kode barang (1000...)"
-            class="flex-1 px-3 py-2 border-2 border-slate-300 rounded-lg text-sm font-mono font-bold focus:outline-none focus:border-emerald-600"
-          />
-          <button type="button" onclick="cariBarang()" class="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded-lg text-xs font-semibold">
-            Cari
-          </button>
+  <main class="container">
+    <div class="grid-main">
+      <!-- Kolom 1: Scanner -->
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">1. Pemindaian QR Code</h2>
+          <span id="cam-badge" class="pill">Kamera Nonaktif</span>
         </div>
-      </div>
-    </div>
 
-    <!-- Kolom Kanan: Form Transaksi -->
-    <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
-      <h2 class="font-bold text-slate-800 text-base mb-4">2. Detail &amp; Catat Transaksi</h2>
+        <div id="reader" class="reader-box"></div>
 
-      <div id="panel-kosong" class="py-12 text-center text-slate-400">
-        <i class="fa-solid fa-barcode text-3xl mb-2"></i>
-        <p class="text-sm font-semibold text-slate-600">Belum ada barang terpilih</p>
-        <p class="text-xs mt-1">Scan QR Code barang atau masukkan matnum lalu klik Cari.</p>
-      </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" id="btn-cam-start" onclick="startCamera()" class="btn btn-dark">Aktifkan Kamera</button>
+          <button type="button" id="btn-cam-stop" onclick="stopCamera()" class="btn btn-outline hidden">Matikan Kamera</button>
+        </div>
 
-      <form id="form-transaksi" onsubmit="simpanTransaksi(event)" class="hidden space-y-4">
-        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-3">
-          <div>
-            <p id="info-nama" class="font-bold text-slate-900 text-sm">-</p>
-            <p id="info-kode" class="text-xs font-mono text-emerald-700 font-semibold mt-0.5">-</p>
-            <p id="info-lokasi" class="text-xs text-slate-500 mt-0.5">Lokasi: -</p>
+        <div class="check-row">
+          <input type="checkbox" id="auto-add-scan" checked>
+          <label for="auto-add-scan">Otomatis masukkan ke daftar transaksi setelah scan QR</label>
+        </div>
+
+        <div style="margin-top:14px">
+          <label for="kode-input" class="label">Kode Barang / Matnum</label>
+          <div class="scan-row">
+            <input
+              type="text"
+              id="kode-input"
+              class="input"
+              placeholder="Hasil scan QR atau ketik kode barang (1000...)"
+              onkeydown="if(event.key==='Enter'){event.preventDefault();tambahBarangManual();}"
+            >
+            <button type="button" onclick="tambahBarangManual()" class="btn btn-dark">Tambah</button>
           </div>
-          <div class="text-right">
-            <span class="text-[11px] text-slate-400 block">Stok</span>
-            <span id="info-stok" class="text-2xl font-black text-slate-800">0</span>
+        </div>
+      </section>
+
+      <!-- Kolom 2: Keranjang Multi-Barang & Form Batch -->
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">2. Daftar Multi-Barang &amp; Catat Transaksi</h2>
+          <span id="cart-count-pill" class="pill pill-warn">0 item</span>
+        </div>
+
+        <div id="cart-empty" class="empty-state">
+          <div style="font-weight:700;margin-bottom:4px">Belum ada barang di daftar</div>
+          <div style="font-size:12px">Scan QR Code atau ketik matnum lalu klik <strong>Tambah</strong> untuk memasukkan beberapa barang sekaligus.</div>
+        </div>
+
+        <div id="cart-list" class="cart-list hidden"></div>
+
+        <div id="cart-summary" class="summary-bar hidden">
+          <span>Total Jenis: <strong id="sum-jenis">0</strong></span>
+          <span>Total Qty: <strong id="sum-qty">0</strong></span>
+        </div>
+
+        <div class="field">
+          <label class="label">Tipe Transaksi (Berlaku untuk semua barang di daftar)</label>
+          <div class="tipe-grid">
+            <button type="button" id="btn-keluar" onclick="setTipe('KELUAR')" class="tipe-btn active-keluar">BARANG KELUAR</button>
+            <button type="button" id="btn-masuk" onclick="setTipe('MASUK')" class="tipe-btn">BARANG MASUK</button>
           </div>
         </div>
 
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Tipe Transaksi</label>
-          <select id="input-tipe" class="w-full px-3 py-2 border rounded-lg text-sm font-semibold bg-white">
-            <option value="KELUAR">KELUAR</option>
-            <option value="MASUK">MASUK</option>
+        <div class="field">
+          <label for="select-petugas" class="label">Petugas — Nama (NIPP)</label>
+          <select id="select-petugas" class="select">
+            <option value="">-- Pilih petugas (atau sinkronkan data) --</option>
           </select>
         </div>
 
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Jumlah Item</label>
-          <input type="number" id="input-jumlah" min="1" value="1" required class="w-full px-3 py-2 border rounded-lg text-sm font-bold" />
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Petugas — Nama (NIPP)</label>
+        <div class="field">
+          <label for="ket-input" class="label">Keterangan / No. Lokomotif</label>
           <input
             type="text"
-            id="input-petugas-cari"
-            list="list-pegawai"
-            onchange="pilihPegawaiDariInput()"
-            oninput="pilihPegawaiDariInput()"
-            required
-            placeholder="Ketik nama atau NIPP petugas..."
-            class="w-full px-3 py-2 border rounded-lg text-sm"
-          />
-          <datalist id="list-pegawai"></datalist>
-          <input type="hidden" id="input-petugas-final" />
-          <input type="hidden" id="input-jabatan-final" />
-          <p id="info-jabatan" class="text-xs text-slate-500 mt-1">Jabatan: -</p>
+            id="ket-input"
+            class="input"
+            placeholder="CONTOH: CC 206 16 01"
+            oninput="this.value=this.value.toUpperCase()"
+          >
         </div>
 
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Keterangan / No. Lokomotif</label>
-          <input type="text" id="input-ket" placeholder="Contoh: CC 206 16 01" class="w-full px-3 py-2 border rounded-lg text-sm" />
+        <div class="footer-actions">
+          <button type="button" onclick="kosongkanDaftar()" class="btn btn-outline">Kosongkan</button>
+          <button type="button" id="btn-simpan-batch" onclick="simpanSemuaTransaksi()" class="btn btn-emerald">
+            Simpan Semua Transaksi
+          </button>
         </div>
 
-        <button type="submit" id="btn-simpan" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white py-2.5 rounded-lg text-sm font-bold shadow">
-          <i class="fa-solid fa-check-circle"></i> Simpan Transaksi
-        </button>
-      </form>
+        <div id="status-log" class="status-log"></div>
+      </section>
     </div>
   </main>
 
   <script>
-    // GANTI DENGAN URL WEB APP (/exec) DEPLOYMENT TERBARU ANDA
-    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzfbtm3kVwiRnnbVcTjgbCszzhr6_OnrtqzTOBMcSGIcbfKsaEJx7LNL9J0fxOQ3rGK/exec";
+    // Ganti dengan URL Web App (/exec) Google Apps Script SIMAG-DEPO kamu
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzTjQVqIBovTEqPIpgl-9CQy1KzS0pJ2x80KJE_BM_BcbIe3v7r7moVFQkj1djLfWch/exec";
 
     let masterBarang = [];
     let daftarPegawai = [];
-    let barangTerpilih = null;
-    let scanner = null;
-    let sedangDijeda = false;
+    let keranjang = []; // [{ kode, namaBarang, stok, satuan, jumlah }]
+    let tipeAktif = "KELUAR";
+    let html5QrCode = null;
+    let lastScannedCode = "";
+    let lastScannedAt = 0;
 
     document.addEventListener("DOMContentLoaded", () => {
-      muatDataMaster();
+      syncData();
+      renderKeranjang();
     });
 
-    async function muatDataMaster() {
+    async function syncData() {
+      const pill = document.getElementById("sync-status");
+      pill.textContent = "Menyinkronkan...";
       try {
-        const res = await fetch(`${GAS_WEB_APP_URL}?action=getDataMaster`);
+        const res = await fetch(`${APPS_SCRIPT_URL}?action=getDataMaster`, { cache: "no-store" });
         const data = await res.json();
-        masterBarang = data.stok || [];
-        daftarPegawai = data.pegawai || [];
-        renderDatalistPegawai();
+        masterBarang = Array.isArray(data.stok) ? data.stok : [];
+        daftarPegawai = Array.isArray(data.pegawai) ? data.pegawai : [];
+        populatePegawaiSelect();
+        refreshCartStockFromMaster();
+        pill.textContent = `Sinkron (${masterBarang.length} SKU)`;
+        pill.className = "pill pill-ok";
       } catch (err) {
-        Swal.fire("Gagal Memuat Data", "Pastikan URL Web App benar dan akses deployment diizinkan.", "error");
+        pill.textContent = "Gagal sync";
+        pill.className = "pill pill-warn";
+        setLog("Gagal menyinkronkan data: " + err.message);
       }
     }
 
-    function formatNamaNipp(p) {
-      const nama = String(p.nama || "").trim();
-      const nipp = String(p.nipp || "").trim();
-      return nipp ? `${nama} (${nipp})` : nama;
+    function populatePegawaiSelect() {
+      const sel = document.getElementById("select-petugas");
+      const prev = sel.value;
+      sel.innerHTML = `<option value="">-- Pilih petugas --</option>` + daftarPegawai.map(p => {
+        const label = p.namaNipp || (p.nipp ? `${p.nama} (${p.nipp})` : p.nama);
+        return `<option value="${escapeAttr(label)}" data-jabatan="${escapeAttr(p.jabatan || "")}">${escapeHtml(label)} — ${escapeHtml(p.jabatan || "-")}</option>`;
+      }).join("");
+      if (prev) sel.value = prev;
     }
 
-    function renderDatalistPegawai() {
-      const dl = document.getElementById("list-pegawai");
-      dl.innerHTML = daftarPegawai.map(p => {
-        const label = formatNamaNipp(p);
-        return `<option value="${escapeAttr(label)}">${escapeHtml(p.jabatan || "")}</option>`;
+    function refreshCartStockFromMaster() {
+      keranjang = keranjang.map(item => {
+        const found = masterBarang.find(b => String(b.kode) === String(item.kode));
+        return found ? { ...item, namaBarang: found.namaBarang, stok: Number(found.stok || 0), satuan: found.satuan || "PC" } : item;
+      });
+      renderKeranjang();
+    }
+
+    function setTipe(tipe) {
+      tipeAktif = tipe;
+      document.getElementById("btn-keluar").className = "tipe-btn" + (tipe === "KELUAR" ? " active-keluar" : "");
+      document.getElementById("btn-masuk").className = "tipe-btn" + (tipe === "MASUK" ? " active-masuk" : "");
+      renderKeranjang();
+    }
+
+    function tambahBarangManual() {
+      const raw = document.getElementById("kode-input").value.trim();
+      if (!raw) return;
+      tambahBarangKeKeranjang(raw);
+      document.getElementById("kode-input").value = "";
+      document.getElementById("kode-input").focus();
+    }
+
+    function tambahBarangKeKeranjang(kodeOrText) {
+      const clean = String(kodeOrText || "").trim();
+      const matchMat = clean.match(/\b10\d{5,}\b/);
+      const targetKode = matchMat ? matchMat[0] : clean;
+
+      const found = masterBarang.find(b =>
+        String(b.kode).toLowerCase() === targetKode.toLowerCase() ||
+        String(b.namaBarang).toLowerCase() === clean.toLowerCase()
+      );
+
+      if (!found) {
+        setLog(`Kode/barang "${clean}" tidak ditemukan di Master_Barang.`);
+        return;
+      }
+
+      const existing = keranjang.find(i => String(i.kode) === String(found.kode));
+      if (existing) {
+        existing.jumlah += 1;
+        setLog(`Qty ${found.kode} ditambah menjadi ${existing.jumlah}.`);
+      } else {
+        keranjang.push({
+          kode: found.kode,
+          namaBarang: found.namaBarang,
+          stok: Number(found.stok || 0),
+          satuan: found.satuan || "PC",
+          jumlah: 1
+        });
+        setLog(`Ditambahkan: ${found.kode} — ${found.namaBarang}.`);
+      }
+      renderKeranjang();
+    }
+
+    function ubahQty(kode, delta) {
+      const item = keranjang.find(i => String(i.kode) === String(kode));
+      if (!item) return;
+      item.jumlah = Math.max(1, item.jumlah + delta);
+      renderKeranjang();
+    }
+
+    function setQtyLangsung(kode, val) {
+      const item = keranjang.find(i => String(i.kode) === String(kode));
+      if (!item) return;
+      item.jumlah = Math.max(1, parseInt(val, 10) || 1);
+      renderKeranjang();
+    }
+
+    function hapusItem(kode) {
+      keranjang = keranjang.filter(i => String(i.kode) !== String(kode));
+      renderKeranjang();
+    }
+
+    function kosongkanDaftar() {
+      keranjang = [];
+      renderKeranjang();
+      setLog("Daftar multi-barang dikosongkan.");
+    }
+
+    function renderKeranjang() {
+      const emptyEl = document.getElementById("cart-empty");
+      const listEl = document.getElementById("cart-list");
+      const sumEl = document.getElementById("cart-summary");
+      const pill = document.getElementById("cart-count-pill");
+
+      pill.textContent = `${keranjang.length} item`;
+
+      if (!keranjang.length) {
+        emptyEl.classList.remove("hidden");
+        listEl.classList.add("hidden");
+        sumEl.classList.add("hidden");
+        return;
+      }
+
+      emptyEl.classList.add("hidden");
+      listEl.classList.remove("hidden");
+      sumEl.classList.remove("hidden");
+
+      const totalQty = keranjang.reduce((s, i) => s + Number(i.jumlah || 0), 0);
+      document.getElementById("sum-jenis").textContent = keranjang.length;
+      document.getElementById("sum-qty").textContent = totalQty;
+
+      listEl.innerHTML = keranjang.map(item => {
+        const overStock = tipeAktif === "KELUAR" && item.jumlah > item.stok;
+        return `
+          <div class="cart-item">
+            <div style="flex:1;min-width:190px">
+              <div class="cart-kode">${escapeHtml(item.kode)}</div>
+              <div class="cart-nama">${escapeHtml(item.namaBarang)}</div>
+              <div class="cart-meta ${overStock ? "text-rose" : ""}">
+                Stok tersedia: <strong>${item.stok}</strong> ${escapeHtml(item.satuan)}
+                ${overStock ? " • Melebihi stok!" : ""}
+              </div>
+            </div>
+            <div class="qty-ctrl">
+              <button type="button" class="qty-btn" onclick="ubahQty('${escapeJs(item.kode)}', -1)">-</button>
+              <input type="number" min="1" class="qty-num" value="${item.jumlah}" onchange="setQtyLangsung('${escapeJs(item.kode)}', this.value)">
+              <button type="button" class="qty-btn" onclick="ubahQty('${escapeJs(item.kode)}', 1)">+</button>
+              <button type="button" class="btn btn-rose" style="padding:6px 10px;font-size:12px" onclick="hapusItem('${escapeJs(item.kode)}')">Hapus</button>
+            </div>
+          </div>
+        `;
       }).join("");
     }
 
-    function pilihPegawaiDariInput() {
-      const raw = document.getElementById("input-petugas-cari").value.trim();
-      const val = raw.toLowerCase();
-
-      const found = daftarPegawai.find(p => {
-        const label = formatNamaNipp(p).toLowerCase();
-        return label === val || String(p.nama || "").toLowerCase() === val || String(p.nipp || "").toLowerCase() === val;
-      });
-
-      if (found) {
-        const label = formatNamaNipp(found);
-        document.getElementById("input-petugas-final").value = label;
-        document.getElementById("input-jabatan-final").value = found.jabatan || "";
-        document.getElementById("info-jabatan").innerText = `Jabatan: ${found.jabatan || "-"}`;
-      } else {
-        document.getElementById("input-petugas-final").value = raw;
-        document.getElementById("input-jabatan-final").value = "";
-        document.getElementById("info-jabatan").innerText = "Jabatan: -";
+    async function simpanSemuaTransaksi() {
+      if (!keranjang.length) {
+        alert("Tambahkan minimal 1 barang ke daftar terlebih dahulu.");
+        return;
       }
-    }
 
-    async function mulaiKamera() {
-      await hentikanKamera();
-      scanner = new Html5Qrcode("reader");
-      sedangDijeda = false;
+      const sel = document.getElementById("select-petugas");
+      const namaPetugas = sel.value.trim();
+      const jabatanPetugas = sel.selectedOptions[0] ? (sel.selectedOptions[0].dataset.jabatan || "") : "";
+      const keterangan = document.getElementById("ket-input").value.trim().toUpperCase();
 
-      try {
-        await scanner.start(
-          { facingMode: "environment" },
-          { fps: 12, qrbox: { width: 220, height: 220 } },
-          (decodedText) => {
-            if (sedangDijeda) return;
-            const kode = String(decodedText || "").trim();
-            if (!kode) return;
-            document.getElementById("input-kode").value = kode;
-            cariBarang(true);
-          },
-          () => {}
-        );
-        document.getElementById("btn-mulai-kamera").classList.add("hidden");
-        document.getElementById("btn-stop-kamera").classList.remove("hidden");
-        setStatusKamera("Kamera Aktif", "bg-emerald-100 text-emerald-800");
-      } catch (err) {
-        setStatusKamera("Gagal Akses Kamera", "bg-rose-100 text-rose-800");
-        Swal.fire("Kamera Tidak Dapat Dibuka", String(err && err.message ? err.message : err), "error");
+      if (!namaPetugas) {
+        alert("Silakan pilih petugas terlebih dahulu.");
+        return;
       }
-    }
 
-    async function hentikanKamera() {
-      sedangDijeda = false;
-      if (scanner) {
-        try {
-          if (scanner.isScanning) await scanner.stop();
-          scanner.clear();
-        } catch (_) {}
-        scanner = null;
-      }
-      document.getElementById("reader").innerHTML = "";
-      document.getElementById("btn-mulai-kamera").classList.remove("hidden");
-      document.getElementById("btn-stop-kamera").classList.add("hidden");
-      document.getElementById("btn-scan-lagi").classList.add("hidden");
-      setStatusKamera("Kamera Nonaktif", "bg-slate-200 text-slate-700");
-    }
-
-    async function scanLagi() {
-      sedangDijeda = false;
-      if (scanner && scanner.isScanning) {
-        try {
-          scanner.resume();
-          document.getElementById("btn-scan-lagi").classList.add("hidden");
-          setStatusKamera("Kamera Aktif", "bg-emerald-100 text-emerald-800");
+      if (tipeAktif === "KELUAR") {
+        const invalid = keranjang.filter(i => i.jumlah > i.stok);
+        if (invalid.length) {
+          alert("Ada barang KELUAR yang melebihi stok: " + invalid.map(i => i.kode).join(", "));
           return;
-        } catch (_) {}
-      }
-      await mulaiKamera();
-    }
-
-    function setStatusKamera(teks, kelas) {
-      const el = document.getElementById("status-kamera");
-      el.innerText = teks;
-      el.className = `text-xs font-semibold px-2.5 py-1 rounded-full ${kelas}`;
-    }
-
-    function cariBarang(dariKamera = false) {
-      const kode = document.getElementById("input-kode").value.trim();
-      if (!kode) return;
-
-      const item = masterBarang.find(b => String(b.kode).toLowerCase() === kode.toLowerCase());
-      if (!item) {
-        Swal.fire("Tidak Ditemukan", `Kode barang "${kode}" tidak ada di Master_Barang.`, "warning");
-        return;
+        }
       }
 
-      barangTerpilih = item;
-      document.getElementById("panel-kosong").classList.add("hidden");
-      document.getElementById("form-transaksi").classList.remove("hidden");
-      document.getElementById("info-nama").innerText = item.namaBarang;
-      document.getElementById("info-kode").innerText = item.kode;
-      document.getElementById("info-lokasi").innerText = `Lokasi: ${item.lokasi || "-"}`;
-      document.getElementById("info-stok").innerText = item.stok;
-      document.getElementById("input-jumlah").value = 1;
-
-      if (dariKamera && scanner && scanner.isScanning) {
-        sedangDijeda = true;
-        try {
-          scanner.pause(true);
-          document.getElementById("btn-scan-lagi").classList.remove("hidden");
-          setStatusKamera("Dijeda - Isi Jumlah", "bg-blue-100 text-blue-800");
-        } catch (_) {}
-      }
-    }
-
-    async function simpanTransaksi(e) {
-      e.preventDefault();
-      if (!barangTerpilih) return;
-      pilihPegawaiDariInput();
-
-      const payload = {
-        tipe: document.getElementById("input-tipe").value,
-        kodeBarang: barangTerpilih.kode,
-        namaBarang: barangTerpilih.namaBarang,
-        jumlah: parseInt(document.getElementById("input-jumlah").value, 10),
-        namaPetugas: document.getElementById("input-petugas-final").value.trim(),
-        jabatanPetugas: document.getElementById("input-jabatan-final").value.trim(),
-        keterangan: document.getElementById("input-ket").value.trim()
-      };
-
-      if (!payload.namaPetugas) {
-        Swal.fire("Petugas Kosong", "Silakan isi nama atau NIPP petugas.", "warning");
-        return;
-      }
-
-      const btn = document.getElementById("btn-simpan");
+      const btn = document.getElementById("btn-simpan-batch");
       btn.disabled = true;
-      btn.innerText = "Menyimpan...";
+      btn.textContent = "Menyimpan...";
+
+      let sukses = 0;
+      let gagal = 0;
+      const logs = [];
+
+      for (let i = 0; i < keranjang.length; i++) {
+        const item = keranjang[i];
+        const payload = {
+          tipe: tipeAktif,
+          kodeBarang: item.kode,
+          namaBarang: item.namaBarang,
+          jumlah: item.jumlah,
+          namaPetugas,
+          jabatanPetugas,
+          keterangan
+        };
+
+        try {
+          const res = await fetch(APPS_SCRIPT_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+          });
+          const json = await res.json();
+          if (json && json.success) {
+            sukses++;
+            logs.push(`[OK] ${item.kode} (${item.jumlah}) — ${json.message || "Tersimpan"}`);
+          } else {
+            gagal++;
+            logs.push(`[GAGAL] ${item.kode} — ${(json && json.message) || "Ditolak"}`);
+          }
+        } catch (err) {
+          gagal++;
+          logs.push(`[ERROR] ${item.kode} — ${err.message}`);
+        }
+      }
+
+      setLog(`Selesai: ${sukses} berhasil, ${gagal} gagal.\n` + logs.join("\n"));
+      if (sukses > 0 && gagal === 0) {
+        keranjang = [];
+        renderKeranjang();
+      }
+      await syncData();
+
+      btn.disabled = false;
+      btn.textContent = "Simpan Semua Transaksi";
+    }
+
+    async function startCamera() {
+      if (typeof Html5Qrcode === "undefined") {
+        alert("Library scanner belum termuat.");
+        return;
+      }
+      if (!html5QrCode) html5QrCode = new Html5Qrcode("reader");
 
       try {
-        await fetch(GAS_WEB_APP_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        });
+        await html5QrCode.start(
+          { facingMode: "environment" },
+          { fps: 10, qrbox: { width: 220, height: 220 } },
+          decodedText => {
+            const now = Date.now();
+            if (decodedText === lastScannedCode && now - lastScannedAt < 1800) return;
+            lastScannedCode = decodedText;
+            lastScannedAt = now;
 
-        await muatDataMaster();
-        Swal.fire({
-          icon: "success",
-          title: "Transaksi Dikirim",
-          text: `${payload.tipe} ${payload.jumlah}x ${barangTerpilih.namaBarang}`,
-          timer: 1400,
-          showConfirmButton: false
-        });
-
-        barangTerpilih = null;
-        document.getElementById("input-kode").value = "";
-        document.getElementById("input-ket").value = "";
-        document.getElementById("form-transaksi").classList.add("hidden");
-        document.getElementById("panel-kosong").classList.remove("hidden");
-        if (sedangDijeda) {
-          await scanLagi();
-        }
+            document.getElementById("kode-input").value = decodedText;
+            if (document.getElementById("auto-add-scan").checked) {
+              tambahBarangKeKeranjang(decodedText);
+            }
+          }
+        );
+        document.getElementById("cam-badge").textContent = "Kamera Aktif";
+        document.getElementById("cam-badge").className = "pill pill-ok";
+        document.getElementById("btn-cam-start").classList.add("hidden");
+        document.getElementById("btn-cam-stop").classList.remove("hidden");
       } catch (err) {
-        Swal.fire("Gagal Menyimpan", String(err && err.message ? err.message : err), "error");
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = `<i class="fa-solid fa-check-circle"></i> Simpan Transaksi`;
+        setLog("Gagal membuka kamera: " + err.message);
       }
+    }
+
+    async function stopCamera() {
+      if (!html5QrCode) return;
+      try {
+        await html5QrCode.stop();
+      } catch (_) {}
+      document.getElementById("cam-badge").textContent = "Kamera Nonaktif";
+      document.getElementById("cam-badge").className = "pill";
+      document.getElementById("btn-cam-start").classList.remove("hidden");
+      document.getElementById("btn-cam-stop").classList.add("hidden");
+    }
+
+    function setLog(msg) {
+      document.getElementById("status-log").textContent = msg;
     }
 
     function escapeHtml(s) {
-      return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+      return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
     function escapeAttr(s) {
-      return escapeHtml(s).replace(/"/g,"&quot;");
+      return escapeHtml(s).replace(/'/g, "&#39;");
+    }
+    function escapeJs(s) {
+      return String(s ?? "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
     }
   </script>
 </body>
