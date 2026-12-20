@@ -9,6 +9,7 @@
     *, *::before, *::after { box-sizing: border-box; }
     body { margin: 0; font-family: "Segoe UI", Roboto, Arial, sans-serif; background: #f1f5f9; color: #0f172a; }
     .hidden { display: none !important; }
+
     .topbar { background: #0f172a; color: #fff; padding: 12px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
     .brand { display: flex; align-items: center; gap: 12px; }
     .qr-badge { width: 38px; height: 38px; border-radius: 10px; background: #f59e0b; color: #0f172a; font-weight: 900; display: flex; align-items: center; justify-content: center; }
@@ -20,10 +21,10 @@
 
     .container { max-width: 1240px; margin: 24px auto; padding: 0 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; }
     .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 22px; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05); }
-    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
-    .card-title { margin: 0; font-size: 17px; font-weight: 800; }
-    .status-chip { background: #e2e8f0; color: #334155; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
-    .count-chip { background: #fef3c7; color: #b45309; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px; }
+    .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .card-title { margin: 0; font-size: 17px; font-weight: 800; line-height: 1.25; }
+    .status-chip { background: #e2e8f0; color: #334155; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+    .count-chip { background: #fef3c7; color: #b45309; font-size: 12px; font-weight: 800; padding: 5px 11px; border-radius: 999px; white-space: nowrap; }
 
     .cam-box { background: #090d16; border-radius: 14px; min-height: 290px; overflow: hidden; display: flex; align-items: center; justify-content: center; margin-bottom: 14px; }
     .btn-dark { background: #0f172a; color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 700; cursor: pointer; }
@@ -37,13 +38,89 @@
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
     .empty-box { border: 1.5px dashed #cbd5e1; border-radius: 14px; padding: 26px 16px; text-align: center; color: #64748b; margin-bottom: 14px; }
-    .batch-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; max-height: 220px; overflow-y: auto; }
-    .batch-item { border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+    /* Multi-Barang Card Style */
+    .batch-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; max-height: 360px; overflow-y: auto; padding-right: 2px; }
+    .batch-card {
+      background: #fff; border: 1.5px solid #e2e8f0; border-radius: 14px;
+      padding: 13px 14px; display: flex; flex-direction: column; gap: 8px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .batch-code { font-size: 13px; font-weight: 800; color: #059669; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .batch-name { font-size: 13px; font-weight: 800; color: #0f172a; text-transform: uppercase; line-height: 1.3; }
+    .batch-stock { font-size: 12px; color: #64748b; font-weight: 600; }
+    .batch-stock strong { color: #334155; }
+    .batch-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .qty-step-btn {
+      width: 36px; height: 36px; border-radius: 10px; border: 1.5px solid #cbd5e1;
+      background: #fff; color: #0284c7; font-size: 18px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .qty-step-btn:hover { background: #f0f9ff; border-color: #0284c7; }
+    .qty-num-input {
+      width: 64px; height: 36px; border: 1.5px solid #cbd5e1; border-radius: 10px;
+      text-align: center; font-weight: 800; font-size: 14px; color: #0f172a;
+    }
+    .btn-hapus-item {
+      margin-left: auto; background: #e11d48; color: #fff; border: 0;
+      border-radius: 10px; padding: 8px 14px; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .btn-hapus-item:hover { background: #be123c; }
+
+    .batch-summary {
+      background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 12px;
+      padding: 10px 14px; display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; font-size: 13px; color: #334155; margin-bottom: 14px;
+    }
+    .batch-summary strong { color: #0f172a; font-weight: 800; }
+
     .tipe-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .tipe-btn { padding: 12px; border-radius: 10px; font-weight: 800; font-size: 13px; border: 2px solid #cbd5e1; background: #fff; color: #334155; cursor: pointer; }
     .tipe-btn.active-keluar { background: #f59e0b; border-color: #f59e0b; color: #fff; }
     .tipe-btn.active-masuk { background: #059669; border-color: #059669; color: #fff; }
     .footer-actions { display: flex; gap: 10px; margin-top: 16px; }
+
+    /* Animated Success Modal */
+    .toast-backdrop {
+      position: fixed; inset: 0; z-index: 90; background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .toast-modal {
+      background: #fff; border-radius: 22px; max-width: 390px; width: 100%;
+      padding: 28px 24px; text-align: center; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+      animation: popIn 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .check-ring {
+      width: 78px; height: 78px; margin: 0 auto 14px; border-radius: 999px;
+      background: #d1fae5; display: flex; align-items: center; justify-content: center;
+      animation: ringPulse 1.4s ease-out infinite;
+    }
+    .check-svg { width: 46px; height: 46px; }
+    .check-circle {
+      fill: none; stroke: #059669; stroke-width: 4; stroke-linecap: round;
+      stroke-dasharray: 150; stroke-dashoffset: 150;
+      animation: drawCircle 0.55s ease forwards;
+    }
+    .check-mark {
+      fill: none; stroke: #059669; stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round;
+      stroke-dasharray: 50; stroke-dashoffset: 50;
+      animation: drawCheck 0.35s 0.32s ease forwards;
+    }
+    .toast-title { margin: 0; font-size: 20px; font-weight: 900; color: #0f172a; }
+    .toast-sub { margin: 6px 0 18px; font-size: 13px; color: #475569; line-height: 1.5; }
+    .toast-btn { width: 100%; background: #059669; color: #fff; border: 0; border-radius: 12px; padding: 11px 16px; font-weight: 800; font-size: 14px; cursor: pointer; }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.92) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes drawCircle { to { stroke-dashoffset: 0; } }
+    @keyframes drawCheck { to { stroke-dashoffset: 0; } }
+    @keyframes ringPulse {
+      0% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.35); }
+      70% { box-shadow: 0 0 0 14px rgba(5, 150, 105, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0); }
+    }
   </style>
 </head>
 <body>
@@ -92,7 +169,12 @@
         <div style="font-weight:700;color:#334155;margin-bottom:4px">Belum ada barang di daftar</div>
         <div style="font-size:13px">Scan QR Code atau ketik matnum lalu klik <strong>Tambah</strong> untuk memasukkan beberapa barang sekaligus.</div>
       </div>
+
       <div id="batch-list" class="batch-list hidden"></div>
+      <div id="batch-summary" class="batch-summary hidden">
+        <span>Total Jenis: <strong id="total-jenis">0</strong></span>
+        <span>Total Qty: <strong id="total-qty">0</strong></span>
+      </div>
 
       <label class="field-label">Tipe Transaksi (Berlaku untuk semua barang di daftar)</label>
       <div class="tipe-grid">
@@ -132,8 +214,23 @@
     </section>
   </main>
 
+  <!-- Animated Success Modal -->
+  <div id="success-modal" class="toast-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="success-title">
+    <div class="toast-modal">
+      <div class="check-ring">
+        <svg class="check-svg" viewBox="0 0 56 56" aria-hidden="true">
+          <circle class="check-circle" cx="28" cy="28" r="22"></circle>
+          <path class="check-mark" d="M17 29.5 L24.5 37 L40 20.5"></path>
+        </svg>
+      </div>
+      <h3 id="success-title" class="toast-title">Transaksi Berhasil</h3>
+      <p id="success-desc" class="toast-sub">Data transaksi telah dikirim ke sistem SIMAG-DEPO.</p>
+      <button type="button" onclick="closeSuccessModal()" class="toast-btn">Oke, Mengerti</button>
+    </div>
+  </div>
+
   <script>
-    const APPS_SCRIPT_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbwftr8MaeORE2iNhnjgDIZIujTosnYlBdONI9faVpnGMFUPHSsq8TC817Rwl_v8ufYR/exec";
+    const APPS_SCRIPT_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzCZgizeiXsHtMs-ZIYFCJrxz4ftPXbwoArzn7mCtlhZ0TOoF4RLWXtDSKVqs7xNhK1/exec";
 
     let stokMaster = [];
     let pegawaiMaster = [];
@@ -141,6 +238,7 @@
     let tipeAktif = "KELUAR";
     let html5Qr = null;
     let camActive = false;
+    let successTimer = null;
 
     document.addEventListener("DOMContentLoaded", async () => {
       await clearStaleServiceWorkers();
@@ -158,6 +256,27 @@
           await Promise.all(keys.map(k => caches.delete(k)));
         }
       } catch (_) {}
+    }
+
+    function showSuccessModal(title, desc) {
+      const modal = document.getElementById("success-modal");
+      const svg = modal.querySelector(".check-svg");
+      document.getElementById("success-title").textContent = title || "Transaksi Berhasil";
+      document.getElementById("success-desc").textContent = desc || "Data transaksi telah dikirim.";
+
+      // Restart SVG stroke animation
+      if (svg) {
+        const clone = svg.cloneNode(true);
+        svg.parentNode.replaceChild(clone, svg);
+      }
+      modal.classList.remove("hidden");
+      clearTimeout(successTimer);
+      successTimer = setTimeout(() => closeSuccessModal(), 2600);
+    }
+
+    function closeSuccessModal() {
+      clearTimeout(successTimer);
+      document.getElementById("success-modal").classList.add("hidden");
     }
 
     function onKetKategoriChange() {
@@ -213,6 +332,7 @@
         batchItems.push({
           kodeBarang: kodeFinal,
           namaBarang: found ? found.namaBarang : kode,
+          stokTersedia: found ? Number(found.stok ?? 0) : 0,
           jumlah: 1
         });
       }
@@ -220,27 +340,42 @@
       renderBatch();
     }
 
+    function adjustBatchQty(idx, delta) {
+      if (!batchItems[idx]) return;
+      batchItems[idx].jumlah = Math.max(1, (parseInt(batchItems[idx].jumlah, 10) || 1) + delta);
+      renderBatch();
+    }
+
     function renderBatch() {
       const empty = document.getElementById("batch-empty");
       const list = document.getElementById("batch-list");
+      const summary = document.getElementById("batch-summary");
       document.getElementById("batch-count").textContent = `${batchItems.length} item`;
 
       if (!batchItems.length) {
         empty.classList.remove("hidden");
         list.classList.add("hidden");
+        summary.classList.add("hidden");
         return;
       }
       empty.classList.add("hidden");
       list.classList.remove("hidden");
+      summary.classList.remove("hidden");
+
+      const totalQty = batchItems.reduce((acc, it) => acc + Math.max(1, parseInt(it.jumlah, 10) || 1), 0);
+      document.getElementById("total-jenis").textContent = String(batchItems.length);
+      document.getElementById("total-qty").textContent = String(totalQty);
+
       list.innerHTML = batchItems.map((item, idx) => `
-        <div class="batch-item">
-          <div>
-            <div style="font-weight:700;font-size:13px">${escapeHtml(item.namaBarang)}</div>
-            <div style="font-size:11px;color:#64748b">${escapeHtml(item.kodeBarang)}</div>
-          </div>
-          <div class="row-flex">
-            <input type="number" min="1" value="${item.jumlah}" onchange="batchItems[${idx}].jumlah=Math.max(1,parseInt(this.value,10)||1)" style="width:68px;padding:6px;border:1px solid #cbd5e1;border-radius:8px;text-align:center;font-weight:700">
-            <button type="button" onclick="batchItems.splice(${idx},1);renderBatch()" class="btn-outline" style="padding:6px 10px">&times;</button>
+        <div class="batch-card">
+          <div class="batch-code">${escapeHtml(item.kodeBarang)}</div>
+          <div class="batch-name">${escapeHtml(item.namaBarang)}</div>
+          <div class="batch-stock">Stok tersedia: <strong>${escapeHtml(String(item.stokTersedia ?? 0))}</strong> PC</div>
+          <div class="batch-controls">
+            <button type="button" onclick="adjustBatchQty(${idx}, -1)" class="qty-step-btn" aria-label="Kurangi jumlah">-</button>
+            <input type="number" min="1" value="${item.jumlah}" onchange="batchItems[${idx}].jumlah=Math.max(1,parseInt(this.value,10)||1);renderBatch()" class="qty-num-input">
+            <button type="button" onclick="adjustBatchQty(${idx}, 1)" class="qty-step-btn" aria-label="Tambah jumlah">+</button>
+            <button type="button" onclick="batchItems.splice(${idx},1);renderBatch()" class="btn-hapus-item">Hapus</button>
           </div>
         </div>
       `).join("");
@@ -272,6 +407,9 @@
       btn.disabled = true;
       btn.textContent = "Menyimpan...";
 
+      const totalJenis = batchItems.length;
+      const totalQty = batchItems.reduce((acc, it) => acc + Math.max(1, parseInt(it.jumlah, 10) || 1), 0);
+
       try {
         for (const item of batchItems) {
           await fetch(APPS_SCRIPT_WEBAPP_URL, {
@@ -289,10 +427,13 @@
             })
           });
         }
-        alert("Transaksi berhasil dikirim.");
         kosongkanBatch();
         document.getElementById("ket-loko").value = "";
         syncMasterData();
+        showSuccessModal(
+          "Transaksi Berhasil",
+          `${tipeAktif} • ${totalJenis} jenis (${totalQty} PC) • ${keterangan}`
+        );
       } catch (e) {
         alert("Gagal mengirim transaksi.");
       } finally {
